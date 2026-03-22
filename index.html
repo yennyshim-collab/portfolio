@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ye Eun Shim | Game Localization PM</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg2: #111;
+  --surface: #171717;
+  --border: #242424;
+  --border2: #333;
+  --accent: #e8ff6b;
+  --accent-dim: rgba(232,255,107,0.09);
+  --accent2: #6bffe8;
+  --accent3: #ff9f6b;
+  --text: #f2ede8;
+  --muted: #777;
+  --dim: #444;
+  --serif: 'Playfair Display', Georgia, serif;
+  --sans: 'Sora', sans-serif;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:100%; height:100%; overflow:hidden; }
+body { background:var(--bg); color:var(--text); font-family:var(--sans); font-weight:300; }
+
+/* ── SLIDE CONTAINER ── */
+.deck {
+  width:100vw; height:100vh;
+  position:relative; overflow:hidden;
+}
+.slide {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column;
+  opacity:0; pointer-events:none;
+  transform:translateY(40px);
+  transition:opacity 0.5s ease, transform 0.5s ease;
+  overflow:hidden;
+  z-index:0;
+}
+.slide.active {
+  opacity:1; pointer-events:all; transform:translateY(0);
+  z-index:2;
+}
+.slide.out-up   { opacity:0; transform:translateY(-40px); z-index:1; pointer-events:none; }
+.slide.out-down { opacity:0; transform:translateY(40px);  z-index:1; pointer-events:none; }
+
+/* ── NAV BAR ── */
+.topbar {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:0 3rem; height:52px;
+  background:rgba(10,10,10,0.95); backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.topbar-logo { font-family:var(--serif); font-size:0.95rem; }
+.topbar-logo span { color:var(--accent); font-style:italic; }
+.slide-nav { display:flex; align-items:center; gap:0.5rem; }
+.slide-dot {
+  width:6px; height:6px; border-radius:50%;
+  background:var(--border2); border:none; cursor:pointer;
+  transition:all 0.2s; padding:0;
+}
+.slide-dot.active { background:var(--accent); transform:scale(1.3); }
+.slide-counter { font-size:0.7rem; color:var(--dim); letter-spacing:0.1em; margin-left:1rem; }
+
+/* ── ARROW BUTTONS ── */
+.arrow {
+  position:fixed; z-index:100;
+  background:transparent; border:1px solid var(--border2);
+  color:var(--muted); width:40px; height:40px; border-radius:2px;
+  font-size:1rem; cursor:pointer; transition:all 0.2s;
+  display:flex; align-items:center; justify-content:center;
+}
+.arrow:hover { border-color:var(--accent); color:var(--accent); }
+.arrow-up   { bottom:4rem; right:3rem; }
+.arrow-down { bottom:1.5rem; right:3rem; }
+
+/* ── SLIDE INNER LAYOUT ── */
+.slide-inner {
+  flex:1; display:flex; flex-direction:column;
+  padding:4.5rem 3.5rem 2rem;
+  overflow:hidden;
+}
+.slide-label {
+  font-size:0.62rem; letter-spacing:0.22em; text-transform:uppercase;
+  color:var(--accent); margin-bottom:0.5rem;
+}
+.slide-title {
+  font-family:var(--serif);
+  font-size:clamp(1.6rem, 3vw, 2.4rem);
+  line-height:1.15; margin-bottom:0.5rem;
+}
+.slide-title em { font-style:italic; color:var(--accent); }
+.slide-sub {
+  color:var(--muted); font-size:0.82rem;
+  line-height:1.7; margin-bottom:1.2rem; max-width:600px;
+}
+.slide-sub strong { color:var(--text); font-weight:500; }
+.slide-content { flex:1; overflow:hidden; display:flex; flex-direction:column; }
+.case-slide .slide-content { overflow-y:auto; }
+.case-slide .case-flow { flex:none; }
+.case-slide .case-pcard { min-height:0; }
+.case-slide .case-pcard-body { flex:none; }
+
+/* ── SLIDE 1: HERO ── */
+#s1 { background:var(--bg); }
+#s1 .hero-wrap {
+  flex:1; display:grid; grid-template-columns:1fr 1fr;
+  gap:2.5rem; align-items:center;
+}
+.hero-eyebrow {
+  display:inline-flex; align-items:center; gap:0.6rem;
+  font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase;
+  color:var(--accent); margin-bottom:1.2rem;
+}
+.hero-eyebrow::before { content:''; width:20px; height:1px; background:var(--accent); display:block; }
+.hero-h1 {
+  font-family:var(--serif);
+  font-size:clamp(2.5rem,4.5vw,4rem);
+  line-height:1.08; margin-bottom:1rem;
+}
+.hero-h1 em { font-style:italic; color:var(--accent); }
+.hero-p { font-size:0.88rem; color:var(--muted); line-height:1.8; margin-bottom:1.5rem; max-width:480px; }
+.hero-p strong { color:var(--text); font-weight:500; }
+.hero-btns { display:flex; gap:0.8rem; }
+.btn { display:inline-block; text-decoration:none; font-family:var(--sans); font-size:0.75rem; letter-spacing:0.07em; padding:0.7rem 1.5rem; border-radius:2px; transition:all 0.2s; border:none; cursor:pointer; }
+.btn-fill { background:var(--accent); color:#0a0a0a; font-weight:600; }
+.btn-fill:hover { background:#f0ff8a; }
+.btn-out { border:1px solid var(--border2); color:var(--muted); background:transparent; }
+.btn-out:hover { border-color:var(--accent); color:var(--accent); }
+.hero-stats { display:grid; grid-template-rows:repeat(3,1fr); gap:1px; background:var(--border); border:1px solid var(--border); height:100%; }
+.stat { background:var(--bg2); padding:1.5rem 2rem; position:relative; overflow:hidden; }
+.stat::before { content:''; position:absolute; left:0; top:0; bottom:0; width:2px; background:var(--accent); opacity:0; transition:opacity 0.3s; }
+.stat:hover::before { opacity:1; }
+.stat-n { font-family:var(--serif); font-size:2.2rem; color:var(--accent); line-height:1; margin-bottom:0.3rem; }
+.stat-l { font-size:0.7rem; color:var(--muted); line-height:1.4; }
+.hero-glow { position:absolute; width:600px; height:600px; border-radius:50%; background:radial-gradient(circle, rgba(232,255,107,0.05) 0%, transparent 65%); top:-200px; right:-100px; pointer-events:none; }
+
+/* ── SLIDE 2: WHY ── */
+#s2 { background:var(--bg2); }
+.why-grid { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:1px; background:var(--border); border:1px solid var(--border); flex:1; }
+.why-card { background:var(--bg2); padding:1.5rem 2rem; position:relative; overflow:hidden; transition:background 0.2s; }
+.why-card:hover { background:var(--surface); }
+.why-card::after { content:''; position:absolute; bottom:0; left:2rem; right:2rem; height:1px; background:linear-gradient(90deg,var(--accent),transparent); transform:scaleX(0); transform-origin:left; transition:transform 0.35s; }
+.why-card:hover::after { transform:scaleX(1); }
+.why-num { font-family:var(--serif); font-size:2.5rem; color:var(--border2); line-height:1; margin-bottom:0.6rem; transition:color 0.3s; }
+.why-card:hover .why-num { color:var(--dim); }
+.why-card h3 { font-family:var(--serif); font-size:1.05rem; margin-bottom:0.5rem; line-height:1.3; }
+.why-card p { color:var(--muted); font-size:0.78rem; line-height:1.75; }
+.tag-row { display:flex; flex-wrap:wrap; gap:0.35rem; margin-top:0.8rem; }
+.tag { font-size:0.6rem; letter-spacing:0.07em; padding:0.18rem 0.5rem; border:1px solid var(--border2); color:var(--dim); border-radius:1px; }
+
+/* ── SLIDE 3: AUTOMATION ── */
+#s3 { background:var(--bg); }
+.auto-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); border:1px solid var(--border); flex:1; }
+.auto-card { background:var(--bg); padding:1.6rem 1.5rem; transition:background 0.2s; overflow:hidden; }
+.auto-card:hover { background:#0d0d0d; }
+.auto-badge { display:inline-block; font-size:0.6rem; letter-spacing:0.12em; text-transform:uppercase; padding:0.2rem 0.6rem; border-radius:2px; margin-bottom:0.9rem; }
+.b-green { background:rgba(232,255,107,0.1); color:var(--accent); }
+.b-cyan  { background:rgba(107,255,232,0.1); color:var(--accent2); }
+.b-orange{ background:rgba(255,159,107,0.1); color:var(--accent3); }
+.auto-card h3 { font-size:0.88rem; font-weight:500; margin-bottom:0.9rem; line-height:1.4; }
+.ps { display:flex; flex-direction:column; gap:0.7rem; }
+.ps-row { display:flex; gap:0.7rem; font-size:0.78rem; }
+.ps-key { font-size:0.58rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--dim); min-width:50px; padding-top:0.1rem; flex-shrink:0; }
+.ps-val { color:var(--muted); line-height:1.6; }
+.ps-val strong { color:var(--text); font-weight:500; }
+.auto-tags { display:flex; flex-wrap:wrap; gap:0.35rem; margin-top:1rem; }
+
+/* ── CASE STUDY SLIDES ── */
+.case-slide { background:var(--bg); }
+.case-badge { display:inline-block; font-size:0.6rem; letter-spacing:0.14em; text-transform:uppercase; background:var(--accent-dim); color:var(--accent); padding:0.22rem 0.7rem; border-radius:2px; margin-bottom:0.6rem; }
+.case-big-title { font-family:var(--serif); font-size:clamp(1.2rem,2vw,1.6rem); line-height:1.2; margin-bottom:0.2rem; }
+.case-subtitle-sm { color:var(--muted); font-size:0.76rem; margin-bottom:1rem; }
+.case-flow { display:flex; align-items:stretch; gap:0; flex:1; min-height:0; }
+.case-arrow { display:flex; align-items:center; justify-content:center; flex-shrink:0; width:1.8rem; color:var(--dim); font-size:0.9rem; }
+.case-pcard {
+  flex:1; background:var(--bg2); border:1px solid var(--border);
+  border-radius:4px; padding:1.6rem 1.4rem;
+  display:flex; flex-direction:column; align-items:center;
+  text-align:center; position:relative; overflow:hidden;
+  transition:border-color 0.25s, background 0.25s;
+  justify-content:flex-start; gap:0;
+}
+.case-pcard:hover { border-color:var(--border2); background:var(--bg3); }
+.case-pcard-bar { position:absolute; top:0; left:0; right:0; height:3px; border-radius:4px 4px 0 0; }
+.bar-ctx  { background:var(--accent2); }
+.bar-prob { background:var(--accent3); }
+.bar-how  { background:var(--accent); }
+.bar-res  { background:#7ee87e; }
+.case-pcard-icon { width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.4rem; margin:0.6rem 0 0.8rem; flex-shrink:0; }
+.icon-ctx  { background:rgba(107,255,232,0.1); }
+.icon-prob { background:rgba(255,159,107,0.1); }
+.icon-how  { background:rgba(232,255,107,0.1); }
+.icon-res  { background:rgba(126,232,126,0.1); }
+.case-pcard-label { font-size:0.58rem; letter-spacing:0.16em; text-transform:uppercase; font-weight:600; margin-bottom:0.5rem; }
+.lbl-ctx  { color:var(--accent2); }
+.lbl-prob { color:var(--accent3); }
+.lbl-how  { color:var(--accent); }
+.lbl-res  { color:#7ee87e; }
+.case-pcard-title { font-family:var(--serif); font-size:0.95rem; line-height:1.35; margin-bottom:0.7rem; color:var(--text); }
+.case-pcard-body { color:var(--muted); font-size:0.76rem; line-height:1.7; }
+.case-insight { margin-top:0.8rem; padding:0.65rem 1rem; border-left:2px solid var(--accent); background:rgba(232,255,107,0.04); border-radius:0 2px 2px 0; display:flex; align-items:center; gap:0.6rem; flex-shrink:0; }
+.case-insight p { color:var(--text); font-size:0.76rem; line-height:1.6; margin:0; }
+
+/* ── WSA CARDS (What Sets Me Apart) ── */
+.wsa-card { background:transparent; padding:1.1rem 1.4rem; display:flex; flex-direction:column; gap:0.4rem; border-bottom:1px solid var(--border); }
+.wsa-card:last-child { border-bottom:none; }
+.wsa-title { font-family:var(--serif); font-size:0.95rem; line-height:1.3; color:var(--text); }
+.wsa-desc { color:var(--muted); font-size:0.76rem; line-height:1.7; }
+
+/* ── TOC SUB LINKS ── */
+.toc-sub-link {
+  font-size:0.65rem; letter-spacing:0.06em; color:var(--muted);
+  border:1px solid var(--border2); background:transparent;
+  padding:0.3rem 0.7rem; border-radius:2px; cursor:pointer;
+  font-family:var(--sans); transition:all 0.2s; white-space:nowrap;
+}
+.toc-sub-link:hover { border-color:var(--accent); color:var(--accent); }
+
+/* ── CASE STUDY TOC SLIDE ── */
+.cs-toc-grid { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border); border:1px solid var(--border); flex:1; }
+.cs-toc-card {
+  background:var(--bg2); padding:1.8rem 2rem;
+  display:flex; flex-direction:column; justify-content:space-between;
+  cursor:pointer; transition:background 0.2s; border:none; text-align:left;
+  color:var(--text); font-family:var(--sans);
+  position:relative; overflow:hidden;
+}
+.cs-toc-card:hover { background:var(--surface); }
+.cs-toc-card-bar { position:absolute; top:0; left:0; right:0; height:2px; }
+.cs-toc-num { font-family:var(--serif); font-size:2rem; color:var(--border2); line-height:1; margin-bottom:0.8rem; transition:color 0.2s; }
+.cs-toc-card:hover .cs-toc-num { color:var(--dim); }
+.cs-toc-badge { font-size:0.58rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent); margin-bottom:0.4rem; }
+.cs-toc-title { font-family:var(--serif); font-size:1.1rem; line-height:1.3; margin-bottom:0.6rem; }
+.cs-toc-desc { color:var(--muted); font-size:0.75rem; line-height:1.6; }
+.cs-toc-arrow { margin-top:1rem; color:var(--accent); font-size:0.8rem; }
+
+/* ── SKILLS GRID — 3 top + 2 bottom, no empty space ── */
+.skills-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  grid-template-rows:1fr 1fr;
+  gap:1px; background:var(--border); border:1px solid var(--border); flex:1;
+}
+.sk-card { background:var(--bg); padding:1.4rem 1.3rem; transition:background 0.2s; }
+.sk-card:hover { background:#0d0d0d; }
+.sk-card.sk-wide { grid-column: span 2; }
+.sk-icon { font-size:1.2rem; margin-bottom:0.7rem; }
+.sk-card h3 { font-size:0.72rem; font-weight:600; margin-bottom:0.7rem; letter-spacing:0.05em; color:var(--text); }
+.sk-list { list-style:none; }
+.sk-list li { font-size:0.72rem; color:var(--muted); padding:0.22rem 0; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:0.45rem; }
+.sk-list li:last-child { border-bottom:none; }
+.sk-list li::before { content:''; display:block; width:3px; height:3px; border-radius:50%; background:var(--accent); flex-shrink:0; }
+
+#s8 { background:var(--bg); }
+.proj-tabs { display:flex; margin-bottom:0.8rem; border:1px solid var(--border); width:fit-content; }
+.proj-tab { padding:0.45rem 1.2rem; font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); border:none; background:transparent; cursor:pointer; transition:all 0.2s; font-family:var(--sans); border-right:1px solid var(--border); }
+.proj-tab:last-child { border-right:none; }
+.proj-tab.active { background:var(--accent); color:#0a0a0a; font-weight:600; }
+.proj-tab:not(.active):hover { color:var(--text); }
+.proj-panel { display:none; }
+.proj-panel.active { display:block; }
+.proj-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); border:1px solid var(--border); }
+.proj-card { background:var(--bg); padding:1.2rem 1.3rem; transition:background 0.2s; }
+.proj-card:hover { background:#0d0d0d; }
+.proj-platform { font-size:0.58rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--dim); margin-bottom:0.35rem; }
+.proj-card h3 { font-size:0.85rem; font-weight:500; margin-bottom:0.2rem; }
+.proj-card p { color:var(--muted); font-size:0.75rem; line-height:1.6; }
+.proj-dot { display:inline-block; width:5px; height:5px; border-radius:50%; margin-right:0.3rem; }
+.dot-mobile { background:var(--accent2); }
+.dot-pc { background:var(--accent3); }
+.dot-steam { background:var(--accent); }
+.dot-yellow { background:var(--accent); }
+.dot-cyan { background:var(--accent2); }
+
+/* ── SLIDE 9: CAREER ── */
+#s9 { background:var(--bg2); }
+.tl { display:flex; flex-direction:column; flex:1; gap:0; }
+.tl-item { display:grid; grid-template-columns:160px 1px 1fr; gap:0 1.8rem; padding-bottom:1.6rem; flex:1; }
+.tl-item:last-child { padding-bottom:0; }
+.tl-period { text-align:right; padding-top:0.1rem; }
+.tl-period span { font-size:0.7rem; color:var(--dim); letter-spacing:0.04em; display:block; line-height:1.5; }
+.tl-line { display:flex; flex-direction:column; align-items:center; }
+.tl-dot { width:7px; height:7px; border-radius:50%; background:var(--accent); flex-shrink:0; margin-top:0.3rem; box-shadow:0 0 0 3px rgba(232,255,107,0.15); }
+.tl-pipe { width:1px; flex:1; background:var(--border2); margin-top:5px; }
+.tl-item:last-child .tl-pipe { display:none; }
+.tl-co { font-size:0.65rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); margin-bottom:0.2rem; }
+.tl-role { font-family:var(--serif); font-size:1.05rem; margin-bottom:0.4rem; line-height:1.25; }
+.tl-desc { color:var(--muted); font-size:0.78rem; line-height:1.75; }
+
+/* ── SLIDE 10: SKILLS ── */
+#s10 { background:var(--bg); }
+.case-slide .slide-content::-webkit-scrollbar { width:3px; }
+.case-slide .slide-content::-webkit-scrollbar-track { background:transparent; }
+.case-slide .slide-content::-webkit-scrollbar-thumb { background:var(--border2); border-radius:2px; }
+
+#s2 ::-webkit-scrollbar { width:3px; }
+#s2 ::-webkit-scrollbar-track { background:transparent; }
+#s2 ::-webkit-scrollbar-thumb { background:var(--border2); border-radius:2px; }
+
+
+/* ── SLIDE 11: CONTACT ── */
+#s11 { background:var(--bg2); }
+#s11 .slide-inner { justify-content:center; }
+.contact-wrap { display:grid; grid-template-columns:1fr 1fr; gap:3rem; align-items:center; flex:1; }
+.contact-h { font-family:var(--serif); font-size:clamp(2rem,3.5vw,2.8rem); line-height:1.2; margin-bottom:1rem; }
+.contact-h em { font-style:italic; color:var(--accent); }
+.contact-p { color:var(--muted); font-size:0.85rem; line-height:1.85; }
+.contact-items { display:flex; flex-direction:column; gap:0.8rem; }
+.ci { display:flex; align-items:center; gap:1rem; padding:1rem 1.3rem; border:1px solid var(--border); text-decoration:none; color:var(--text); transition:all 0.2s; }
+.ci:hover { border-color:var(--accent); background:var(--accent-dim); }
+.ci-icon { font-size:1.1rem; }
+.ci-label { font-size:0.58rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--dim); margin-bottom:0.1rem; }
+.ci-val { font-size:0.82rem; }
+
+/* ── TABLE OF CONTENTS ── */
+#s0 { background:var(--bg); }
+#s0 .slide-inner { justify-content:center; }
+.toc-wrap { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border); border:1px solid var(--border); flex:1; }
+.toc-item {
+  background:var(--bg2); padding:1.2rem 2rem;
+  display:flex; align-items:center; gap:1.5rem;
+  cursor:pointer; transition:background 0.2s; border:none; color:var(--text); font-family:var(--sans); text-align:left;
+}
+.toc-item:hover { background:var(--surface); }
+.toc-item:hover .toc-n { color:var(--accent); }
+.toc-item.toc-primary { padding:1.5rem 2rem; }
+.toc-item.toc-sub { background:var(--bg); padding:0.85rem 2rem 0.85rem 3rem; }
+.toc-item.toc-sub:hover { background:#0f0f0f; }
+.toc-item.toc-sub .toc-n { font-size:1.1rem; color:var(--dim); }
+.toc-item.toc-sub .toc-title { font-size:0.82rem; color:var(--muted); }
+.toc-item.toc-sub .toc-label { color:var(--dim); }
+.toc-n { font-family:var(--serif); font-size:1.8rem; color:var(--border2); transition:color 0.3s; min-width:2.2rem; }
+.toc-info { display:flex; flex-direction:column; }
+.toc-label { font-size:0.58rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--accent); margin-bottom:0.2rem; }
+.toc-title { font-family:var(--serif); font-size:0.95rem; line-height:1.3; }
+
+/* keyboard hint */
+.kbd-hint { position:fixed; bottom:1.5rem; left:3.5rem; font-size:0.62rem; color:var(--dim); letter-spacing:0.08em; }
+</style>
+</head>
+<body>
+
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo" onclick="goTo(0)" style="cursor:pointer;" title="Back to contents">Ye Eun <span>Shim</span></div>
+  <div style="display:flex;align-items:center;gap:1.5rem;">
+    <div class="slide-nav" id="dotNav"></div>
+    <span class="slide-counter" id="counter">1 / 11</span>
+  </div>
+</div>
+<button class="arrow arrow-up" onclick="go(-1)">↑</button>
+<button class="arrow arrow-down" onclick="go(1)">↓</button>
+<div class="kbd-hint">↑ ↓ arrow keys or scroll to navigate</div>
+
+<div class="deck" id="deck">
+
+<!-- ═══ SLIDE 0: MAIN TOC ═══ -->
+<div class="slide active" id="s0">
+  <div class="hero-glow"></div>
+  <div class="slide-inner" style="justify-content:center;">
+    <div style="text-align:center;margin-bottom:1.8rem;">
+      <div class="hero-eyebrow" style="justify-content:center;">Game Localization PM</div>
+      <h1 style="font-family:var(--serif);font-size:clamp(2.8rem,5.5vw,4.5rem);line-height:1.05;margin-bottom:0.5rem;">
+        Ye Eun <em style="font-style:italic;color:var(--accent);">Shim</em>
+      </h1>
+      <p style="color:var(--muted);font-size:0.85rem;letter-spacing:0.04em;">Portfolio · 2026</p>
+    </div>
+
+
+    <div style="max-width:560px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:1px;background:var(--border);border:1px solid var(--border);">
+
+      <button class="toc-item toc-primary" onclick="goTo(1)">
+        <span class="toc-n">01</span>
+        <div class="toc-info"><span class="toc-label">Introduction</span><span class="toc-title">Overview</span></div>
+      </button>
+      <button class="toc-item toc-primary" onclick="goTo(2)">
+        <span class="toc-n">02</span>
+        <div class="toc-info"><span class="toc-label">Background</span><span class="toc-title">Career & What Sets Me Apart</span></div>
+      </button>
+      <button class="toc-item toc-primary" onclick="goTo(3)">
+        <span class="toc-n">03</span>
+        <div class="toc-info"><span class="toc-label">Case Studies</span><span class="toc-title">Localization in Practice</span></div>
+      </button>
+      <button class="toc-item toc-primary" onclick="goTo(8)">
+        <span class="toc-n">04</span>
+        <div class="toc-info"><span class="toc-label">Portfolio</span><span class="toc-title">Selected Projects</span></div>
+      </button>
+      <button class="toc-item toc-primary" onclick="goTo(9)">
+        <span class="toc-n">05</span>
+        <div class="toc-info"><span class="toc-label">Toolkit</span><span class="toc-title">Skills & Tools</span></div>
+      </button>
+      <button class="toc-item toc-primary" onclick="goTo(10)">
+        <span class="toc-n">06</span>
+        <div class="toc-info"><span class="toc-label">Contact</span><span class="toc-title">Get in Touch</span></div>
+      </button>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 1: OVERVIEW ═══ -->
+<div class="slide" id="s1">
+  <div class="hero-glow"></div>
+  <div class="slide-inner">
+    <p class="slide-label">01 · Introduction</p>
+    <div class="slide-content">
+      <div class="hero-wrap">
+        <div>
+          <div class="hero-eyebrow">Game Localization PM</div>
+          <h1 class="hero-h1">Localization <em>specialist</em><br>with a PM background.</h1>
+          <p class="hero-p">
+            I've worked localization as a <strong>PM, Language Lead, and in-house translator</strong> —
+            across agencies, enterprise clients, and a game publisher.
+          </p>
+          <div class="hero-btns" style="display:none;"></div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><div class="stat-n">9+</div><div class="stat-l">Years in game localization</div></div>
+          <div class="stat"><div class="stat-n">15+</div><div class="stat-l">Game titles shipped</div></div>
+          <div class="stat"><div class="stat-n">3</div><div class="stat-l">Roles: PM · Lead · Translator</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 2: CAREER + WHAT SETS ME APART ═══ -->
+<div class="slide" id="s2" style="background:var(--bg2);">
+  <div class="slide-inner" style="padding-bottom:1.5rem;">
+    <p class="slide-label">02 · Background</p>
+    <div class="slide-content" style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);overflow:hidden;">
+
+      <!-- LEFT: Career -->
+      <div style="display:flex;flex-direction:column;overflow-y:auto;">
+        <p style="font-size:0.58rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent);margin:1.2rem 1.4rem 0.8rem;flex-shrink:0;">Career Overview</p>
+        <div style="display:flex;flex-direction:column;padding:0 1.4rem 1.4rem;gap:0;">
+
+          <div style="display:grid;grid-template-columns:120px 1px 1fr;gap:0 1.2rem;padding-bottom:1.2rem;">
+            <div style="text-align:right;padding-top:0.1rem;"><span style="font-size:0.68rem;color:var(--dim);line-height:1.5;display:block;">Jul. 2021<br>— Present</span></div>
+            <div style="display:flex;flex-direction:column;align-items:center;"><div style="width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:0.2rem;box-shadow:0 0 0 3px rgba(232,255,107,0.15);"></div><div style="width:1px;flex:1;background:var(--border2);margin-top:4px;"></div></div>
+            <div><div style="font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:0.15rem;">Com2uS</div><div style="font-family:var(--serif);font-size:0.95rem;margin-bottom:0.3rem;">Senior Localization Specialist</div><div style="color:var(--muted);font-size:0.74rem;line-height:1.8;">Lead KR↔EN localization across mobile and PC titles, including LQA and multimedia (image/video) review.<br>Serve as acting PM when required.<br>Contribute to task forces on memoQ adoption, AI translation testing, n8n automation, and in-house QA tool development.</div></div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:120px 1px 1fr;gap:0 1.2rem;padding-bottom:1.2rem;">
+            <div style="text-align:right;padding-top:0.1rem;"><span style="font-size:0.68rem;color:var(--dim);line-height:1.5;display:block;">Jan. 2021<br>— Jul. 2021</span></div>
+            <div style="display:flex;flex-direction:column;align-items:center;"><div style="width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:0.2rem;box-shadow:0 0 0 3px rgba(232,255,107,0.15);"></div><div style="width:1px;flex:1;background:var(--border2);margin-top:4px;"></div></div>
+            <div><div style="font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:0.15rem;">RWS (formerly SDL Korea)</div><div style="font-family:var(--serif);font-size:0.95rem;margin-bottom:0.3rem;">Translation Administrative Coordinator</div><div style="color:var(--muted);font-size:0.74rem;line-height:1.8;">Managed EN→KR localization projects for global clients including Apple, Amazon, Philips, and GoPro.<br>Handled scheduling, vendor coordination, and quality control processes.</div></div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:120px 1px 1fr;gap:0 1.2rem;padding-bottom:1.2rem;">
+            <div style="text-align:right;padding-top:0.1rem;"><span style="font-size:0.68rem;color:var(--dim);line-height:1.5;display:block;">May 2020<br>— Dec. 2020</span></div>
+            <div style="display:flex;flex-direction:column;align-items:center;"><div style="width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:0.2rem;box-shadow:0 0 0 3px rgba(232,255,107,0.15);"></div><div style="width:1px;flex:1;background:var(--border2);margin-top:4px;"></div></div>
+            <div><div style="font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:0.15rem;">Freelance</div><div style="font-family:var(--serif);font-size:0.95rem;margin-bottom:0.3rem;">KR/EN Translator</div><div style="color:var(--muted);font-size:0.74rem;line-height:1.8;">Localized game content across genres (fantasy RPG, simulation, idol franchises) and reviewed enterprise reports.</div></div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:120px 1px 1fr;gap:0 1.2rem;">
+            <div style="text-align:right;padding-top:0.1rem;"><span style="font-size:0.68rem;color:var(--dim);line-height:1.5;display:block;">Jun. 2016<br>— Jan. 2020</span></div>
+            <div style="display:flex;flex-direction:column;align-items:center;"><div style="width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:0.2rem;"></div></div>
+            <div><div style="font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:0.15rem;">eCHOICE</div><div style="font-family:var(--serif);font-size:0.95rem;margin-bottom:0.3rem;">Localization PM & Language Lead</div><div style="color:var(--muted);font-size:0.74rem;line-height:1.8;">Led multilingual localization projects for mobile and PC games, covering scheduling, vendor management, TM/TB maintenance, and LQA.<br>Served as G-STAR TF Leader (2016–2019).</div></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- RIGHT: What Sets Me Apart -->
+      <div style="display:flex;flex-direction:column;overflow-y:auto;">
+        <p style="font-size:0.58rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent);margin:1.2rem 1.4rem 0.8rem;flex-shrink:0;">What Sets Me Apart</p>
+        <div style="display:flex;flex-direction:column;">          <div class="wsa-card">
+            <div class="wsa-title">Translation Experience</div>
+            <div class="wsa-desc">KR↔EN localization across UI, narrative, and marketing/PR for mobile, PC, and Steam titles.<br>Experienced in cultural adaptation and multimedia QA.</div>
+            <div class="tag-row"><span class="tag">UI text</span><span class="tag">Narrative</span><span class="tag">Marketing copy</span><span class="tag">Image & video QA</span></div>
+          </div>
+          <div class="wsa-card">
+            <div class="wsa-title">Project Management Background</div>
+            <div class="wsa-desc">Localization project management covering vendor selection, scheduling, and QA delivery.<br>Coordinated with development, marketing, and IP stakeholders across projects.</div>
+            <div class="tag-row"><span class="tag">Vendor selection & management</span><span class="tag">Scheduling & resource planning</span><span class="tag">TM/TB governance</span><span class="tag">QA pipeline design</span><span class="tag">Jira (JQL & automation)</span><span class="tag">Multi-language project handling</span></div>
+          </div>
+          <div class="wsa-card">
+            <div class="wsa-title">Tool Development & Workflow Design</div>
+            <div class="wsa-desc">Designed and deployed internal tools and automation workflows to improve team efficiency and QA accuracy.</div>
+            <div class="tag-row"><span class="tag">Jira notification bot</span><span class="tag">In-house QA tool</span><span class="tag">Python-based key term checker</span><span class="tag">n8n workflow automation</span></div>
+          </div>
+          <div class="wsa-card">
+            <div class="wsa-title">Localization AI & Automation</div>
+            <div class="wsa-desc">Actively evaluating AI translation tools and integrating automation into localization workflows as part of an official task force.</div>
+            <div class="tag-row"><span class="tag">AI / MT evaluation & quality testing</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 3: CASE STUDIES TOC ═══ -->
+<div class="slide" id="s3" style="background:var(--bg2);">
+  <div class="slide-inner">
+    <p class="slide-label">03 · Case Studies</p>
+    <h2 class="slide-title">Localization in Practice</h2>
+    <p class="slide-sub" style="margin-bottom:1.5rem;">Four cases where process decisions led to measurable improvements.</p>
+    <div class="slide-content">
+      <div class="cs-toc-grid">
+
+        <button class="cs-toc-card" onclick="goTo(4)">
+          <div class="cs-toc-card-bar bar-how"></div>
+          <div>
+            <div class="cs-toc-num">01</div>
+            <div class="cs-toc-badge">Automation & AI Tools</div>
+            <div class="cs-toc-title">Improving Localization Efficiency<br>with n8n Automation</div>
+            <div class="cs-toc-desc">Replaced manual Jira status checks with an automated, color-coded notification bot.</div>
+          </div>
+          <div class="cs-toc-arrow">View case study →</div>
+        </button>
+
+        <button class="cs-toc-card" onclick="goTo(5)">
+          <div class="cs-toc-card-bar bar-ctx"></div>
+          <div>
+            <div class="cs-toc-num">02</div>
+            <div class="cs-toc-badge">Workflow Design</div>
+            <div class="cs-toc-title">Designing Localization Workflows<br>from Scratch</div>
+            <div class="cs-toc-desc">Introduced Jira and memoQ to replace email-based coordination and improve consistency.</div>
+          </div>
+          <div class="cs-toc-arrow">View case study →</div>
+        </button>
+
+        <button class="cs-toc-card" onclick="goTo(6)">
+          <div class="cs-toc-card-bar bar-prob"></div>
+          <div>
+            <div class="cs-toc-num">03</div>
+            <div class="cs-toc-badge">Risk Management</div>
+            <div class="cs-toc-title">Managing Risk in a<br>Large-Scale AAA Project</div>
+            <div class="cs-toc-desc">Redistributed workload mid-project to prevent schedule delays on EVE Online.</div>
+          </div>
+          <div class="cs-toc-arrow">View case study →</div>
+        </button>
+
+        <button class="cs-toc-card" onclick="goTo(7)">
+          <div class="cs-toc-card-bar bar-res"></div>
+          <div>
+            <div class="cs-toc-num">04</div>
+            <div class="cs-toc-badge">Stakeholder Alignment</div>
+            <div class="cs-toc-title">Resolving Language Direction<br>Conflicts</div>
+            <div class="cs-toc-desc">Proposed a transcreation framework to align development and IP stakeholders.</div>
+          </div>
+          <div class="cs-toc-arrow">View case study →</div>
+        </button>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 4: CASE 01 — AUTOMATION ═══ -->
+<div class="slide case-slide" id="s4">
+  <div class="slide-inner">
+    <p class="slide-label">03 · Case Studies · <span style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;" onclick="goTo(3)">1 of 4</span></p>
+    <div class="slide-content">
+      <span class="case-badge">Automation & AI Tools</span>
+      <h2 class="case-big-title">Improving Localization Efficiency with n8n Automation</h2>
+      <p class="case-subtitle-sm">Replacing manual Jira monitoring with an automated, color-coded notification bot</p>
+      <div class="case-flow">
+        <div class="case-pcard">
+          <div class="case-pcard-bar bar-ctx"></div>
+          <div class="case-pcard-icon icon-ctx">🔍</div>
+          <div class="case-pcard-label lbl-ctx">Context</div>
+          <div class="case-pcard-title">Gmail-based<br>notification setup</div>
+          <div class="case-pcard-body">Translation, review, and final validation were running in parallel, with task status tracked in Jira. But alerts were only sent via Gmail, so it was easy to miss updates.</div>
+        </div>
+        <div class="case-arrow">→</div>
+        <div class="case-pcard">
+          <div class="case-pcard-bar bar-prob"></div>
+          <div class="case-pcard-icon icon-prob">⚠️</div>
+          <div class="case-pcard-label lbl-prob">Problem</div>
+          <div class="case-pcard-title">Delayed<br>task checks</div>
+          <div class="case-pcard-body">Missed notifications started to create risks in the workflow. Reviewers either had to keep checking Jira themselves or rely on email alerts, which weren't always seen in time.</div>
+        </div>
+        <div class="case-arrow">→</div>
+        <div class="case-pcard">
+          <div class="case-pcard-bar bar-how"></div>
+          <div class="case-pcard-icon icon-how">🔀</div>
+          <div class="case-pcard-label lbl-how">Approach</div>
+          <div class="case-pcard-title">n8n + Jira API<br>notification bot</div>
+          <div class="case-pcard-body">Set up a polling-based integration using Jira REST API and n8n, connected to a Messenger bot. Each stage (Translation / Review / Final Check / Comment) now sends a color-coded alert directly to the team chat.</div>
+        </div>
+        <div class="case-arrow">→</div>
+        <div class="case-pcard">
+          <div class="case-pcard-bar bar-res"></div>
+          <div class="case-pcard-icon icon-res">✅</div>
+          <div class="case-pcard-label lbl-res">Outcome</div>
+          <div class="case-pcard-title">Smoother handoffs<br>across the team</div>
+          <div class="case-pcard-body">Stage transitions became faster, and no one had to manually monitor Jira anymore. The team could spend more time on actual QA instead of tracking tasks.</div>
+        </div>
+      </div>
+      <div class="case-insight">
+        <p>→ &nbsp;Automated the handoff notifications so the team could focus on the actual work, not on tracking status.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 5: CASE 02 — WORKFLOW ═══ -->
+<div class="slide case-slide" id="s5">
+  <div class="slide-inner">
+    <p class="slide-label">03 · Case Studies · <span style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;" onclick="goTo(3)">2 of 4</span></p>
+    <div class="slide-content">
+      <span class="case-badge">Workflow Design</span>
+      <h2 class="case-big-title">Designing Localization Workflows from Scratch</h2>
+      <p class="case-subtitle-sm">Introducing Jira and memoQ to replace email-based coordination and improve consistency</p>
+      <div class="case-flow">
+        <div class="case-pcard">
+          <div class="case-pcard-bar bar-ctx"></div>
+          <div class="case-pcard-icon icon-ctx">🔍</div>
+          <div class="case-pcard-label lbl-ctx">Context</div>
+          <div class="case-pcard-title">No structured<br>tools in place</div>
+          <div class="case-pcard-body">Most tasks were coordinated through email, with no clear system for tracking progress. Without a CAT tool, TM wasn't properly managed, so translators had to manually check previous translations. There was also no centralized view of task status.</div>
+        </div>
+        <div class="case-arrow">→</div>
+        <div class="case-pcard">
+          <div class="case-pcard-bar bar-prob"></div>
+          <div class="case-pcard-icon icon-prob">⚠️</div>
+          <div class="case-pcard-label lbl-prob">Problem</div>
+          <div class="case-pcard-title">Too much time<br>spent on email</div>
+          <div class="case-pcard-body">Important updates were buried in long email threads, making them easy to miss or slow to process. At the same time, lack of shared TM and terminology led to inconsistent quality.</div>
+        </div>
+        <div class="case-arrow">→</div>
+        <div class="case-pcard">
+          <div class="case-pcard-bar bar-how"></div>
+          <div class="case-pcard-icon icon-how">🔀</div>
+          <div class="case-pcard-label lbl-how">Approach</div>
+          <div class="case-pcard-title">Jira for tasks,<br>memoQ for TM</div>
+          <div class="case-pcard-body">Introduced Jira to centralize task tracking, and memoQ to handle translation memory and terminology. Each tool was brought in to solve a specific gap in the workflow rather than forcing a single solution.</div>
+        </div>
+        <div class="case-arrow">→</div>
+        <div class="case-pcard">
+          <div class="case-pcard-bar bar-res"></div>
+          <div class="case-pcard-icon icon-res">✅</div>
+          <div class="case-pcard-label lbl-res">Outcome</div>
+          <div class="case-pcard-title">Clear ownership,<br>consistent quality</div>
+          <div class="case-pcard-body">Email overhead dropped significantly, and task ownership became much clearer. TM reuse improved, and overall consistency increased. Localization started to function more like a structured process rather than ad-hoc coordination.</div>
+        </div>
+      </div>
+      <div class="case-insight">
+        <p>→ &nbsp;Focused on the problem first, then proposed the tools — not the other way around.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 6: CASE 03 — RISK ═══ -->
+<div class="slide case-slide" id="s6">
+  <div class="slide-inner">
+    <p class="slide-label">03 · Case Studies · <span style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;" onclick="goTo(3)">3 of 4</span></p>
+    <div class="slide-content">
+      <span class="case-badge">Risk Management</span>
+      <h2 class="case-big-title">Managing Risk in a Large-Scale AAA Project</h2>
+      <p class="case-subtitle-sm">Redistributing workload mid-project to prevent schedule delays on EVE Online</p>
+      <div class="case-flow">
+        <div class="case-pcard">
+          <div class="case-pcard-bar bar-ctx"></div>
+          <div class="case-pcard-icon icon-ctx">🔍</div>
+          <div class="case-pcard-label lbl-ctx">Context</div>
+          <div class="case-pcard-title">1M+ words, multiple<br>translators in parallel</div>
+          <div class="case-pcard-body">The project involved over a million words, with multiple translators working in parallel under tight batch schedules in memoQ.</div>
+        </div>
+        <div class="case-arrow">→</div>
+        <div class="case-pcard">
+          <div class="case-pcard-bar bar-prob"></div>
+          <div class="case-pcard-icon icon-prob">⚠️</div>
+          <div class="case-pcard-label lbl-prob">Problem</div>
+          <div class="case-pcard-title">One translator fell<br>behind mid-project</div>
+          <div class="case-pcard-body">Repeated delays from one translator started to impact the overall timeline, putting the delivery schedule at risk.</div>
+        </div>
+        <div class="case-arrow">→</div>
+        <div class="case-pcard">
+          <div class="case-pcard-bar bar-how"></div>
+          <div class="case-pcard-icon icon-how">🔀</div>
+          <div class="case-pcard-label lbl-how">Approach</div>
+          <div class="case-pcard-title">Proactive<br>redistribution</div>
+          <div class="case-pcard-body">Reassigned non-overlapping content to other translators to keep progress moving. Made sure scope boundaries were maintained to avoid TM conflicts and preserve consistency.</div>
+        </div>
+        <div class="case-arrow">→</div>
+        <div class="case-pcard">
+          <div class="case-pcard-bar bar-res"></div>
+          <div class="case-pcard-icon icon-res">✅</div>
+          <div class="case-pcard-label lbl-res">Outcome</div>
+          <div class="case-pcard-title">On time,<br>no quality loss</div>
+          <div class="case-pcard-body">The schedule was maintained without delays, and quality remained stable. The issue was resolved before it could affect the final delivery.</div>
+        </div>
+      </div>
+      <div class="case-insight">
+        <p>→ &nbsp;Flagged the risk early and acted before it affected the delivery timeline.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 7: CASE 04 — STAKEHOLDER ═══ -->
+<div class="slide case-slide" id="s7">
+  <div class="slide-inner">
+    <p class="slide-label">03 · Case Studies · <span style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;" onclick="goTo(3)">4 of 4</span></p>
+    <div class="slide-content">
+      <span class="case-badge">Stakeholder Alignment</span>
+      <h2 class="case-big-title">Resolving Language Direction Conflicts</h2>
+      <p class="case-subtitle-sm">Proposing a transcreation framework to align development and IP stakeholders</p>
+      <div class="case-flow">
+        <div class="case-pcard">
+          <div class="case-pcard-bar bar-ctx"></div>
+          <div class="case-pcard-icon icon-ctx">🔍</div>
+          <div class="case-pcard-label lbl-ctx">Context</div>
+          <div class="case-pcard-title">Dev vs.<br>IP holder</div>
+          <div class="case-pcard-body">The development team preferred literal translations, while Skybound (IP holder) pushed for more natural, expressive English.</div>
+        </div>
+        <div class="case-arrow">→</div>
+        <div class="case-pcard">
+          <div class="case-pcard-bar bar-prob"></div>
+          <div class="case-pcard-icon icon-prob">⚠️</div>
+          <div class="case-pcard-label lbl-prob">Problem</div>
+          <div class="case-pcard-title">No shared<br>quality criteria</div>
+          <div class="case-pcard-body">Ongoing review conflicts slowed down decision-making. There was no clear standard to resolve disagreements, so feedback kept going back and forth.</div>
+        </div>
+        <div class="case-arrow">→</div>
+        <div class="case-pcard">
+          <div class="case-pcard-bar bar-how"></div>
+          <div class="case-pcard-icon icon-how">🔀</div>
+          <div class="case-pcard-label lbl-how">Approach</div>
+          <div class="case-pcard-title">Transcreation<br>spectrum</div>
+          <div class="case-pcard-body">Proposed allowing more flexibility in phrasing, keeping the original meaning intact while using more natural, expressive English when needed. Positioned this as a shared approach to quality so both sides could align on when to move away from literal translation.</div>
+        </div>
+        <div class="case-arrow">→</div>
+        <div class="case-pcard">
+          <div class="case-pcard-bar bar-res"></div>
+          <div class="case-pcard-icon icon-res">✅</div>
+          <div class="case-pcard-label lbl-res">Outcome</div>
+          <div class="case-pcard-title">Framework<br>formally adopted</div>
+          <div class="case-pcard-body">Review friction decreased, and decisions became faster and more consistent. The framework was applied across subsequent content, improving overall alignment.</div>
+        </div>
+      </div>
+      <div class="case-insight">
+        <p>→ &nbsp;Reframed the disagreement as a quality problem, not a preference problem — and proposed criteria both sides could agree on.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 8: SELECTED PROJECTS ═══ -->
+<div class="slide" id="s8">
+  <div class="slide-inner">
+    <p class="slide-label">04 · Selected Projects</p>
+    <h2 class="slide-title">Shipped across platforms,<br>genres, and team sizes.</h2>
+    <div class="slide-content" style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);">
+
+      <!-- LEFT: Translation & LQA -->
+      <div style="background:var(--bg);display:flex;flex-direction:column;overflow:hidden;">
+        <div style="padding:0.7rem 1.2rem;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0;">
+          <span style="font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);">Localization</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);flex:1;overflow-y:auto;">
+          <div class="proj-card"><div class="proj-platform"><span class="proj-dot dot-yellow"></span>Mobile · Idle RPG</div><h3>The Walking Dead: All-Stars</h3><p>KR→EN translation, review, and LQA, including stakeholder alignment with IP holder Skybound.</p></div>
+          <div class="proj-card"><div class="proj-platform"><span class="proj-dot dot-yellow"></span>Mobile · Sports Sim</div><h3>MLB Perfect Inning 25</h3><p>Handled the full localization pipeline, including image and video review, as well as communication with the MLB licensor.</p></div>
+          <div class="proj-card"><div class="proj-platform"><span class="proj-dot dot-yellow"></span>Mobile & PC · Narrative RPG</div><h3>Starseed: Asnia Trigger</h3><p>Story-driven localization with a focus on narrative consistency, along with image and video review.</p></div>
+          <div class="proj-card"><div class="proj-platform"><span class="proj-dot dot-yellow"></span>Steam · Action Roguelike</div><h3>Guidus Zero</h3><p>Translation, review, and LQA for both in-game content and Steam QA builds, including marketing assets.</p></div>
+          <div class="proj-card"><div class="proj-platform"><span class="proj-dot dot-yellow"></span>Mobile · Roguelite</div><h3>Minion 100</h3><p>Full localization scope covering UA creatives, event banners, and video review.</p></div>
+          <div class="proj-card"><div class="proj-platform"><span class="proj-dot dot-yellow"></span>Mobile · Tactical RPG</div><h3>Arcana Tactics</h3><p>Translation, review, and LQA, including initial alignment with the dev team on memoQ workflows and milestones.</p></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Project Management -->
+      <div style="background:var(--bg);display:flex;flex-direction:column;overflow:hidden;">
+        <div style="padding:0.7rem 1.2rem;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0;">
+          <span style="font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent2);">Project Management</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);flex:1;overflow-y:auto;">
+          <div class="proj-card"><div class="proj-platform"><span class="proj-dot dot-cyan"></span>PC · Sci-fi MMORPG</div><h3>EVE Online</h3><p>1,054,958 words, EN→KR. Managed parallel workflows, TM/TB, QA, and proactive risk redistribution.</p></div>
+          <div class="proj-card"><div class="proj-platform"><span class="proj-dot dot-cyan"></span>Mobile · Puzzle</div><h3>Pokopang Town</h3><p>15,332 words across 7 language pairs, including KR→EN/ZH-S/ZH-T and EN→DE/FR/ES/PT.</p></div>
+          <div class="proj-card"><div class="proj-platform"><span class="proj-dot dot-cyan"></span>Mobile · Action RPG</div><h3>Zombie High School</h3><p>48,845 words across multiple languages (KR→EN, EN→PT/ES/TH/VI/DE/RU), managing a full multilingual vendor team.</p></div>
+          <div class="proj-card"><div class="proj-platform"><span class="proj-dot dot-cyan"></span>PC · MMORPG</div><h3>Rohan Origin</h3><p>169,932 words, KR→EN and EN→TH. Led end-to-end project management including vendor selection and QA.</p></div>
+          <div class="proj-card"><div class="proj-platform"><span class="proj-dot dot-cyan"></span>Mobile · Card Strategy RPG</div><h3>Arcane Straight</h3><p>KR→EN localization as PM and Language Lead. Managed workflow, tracking, and QA using Trados and Jira.</p></div>
+          <div class="proj-card"><div class="proj-platform">Enterprise · Tech / E-commerce</div><h3>Apple · Amazon · Philips · GoPro</h3><p>EN→KR localization at RWS, handling scheduling, vendor coordination, and quality control under tight deadlines.</p></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 9: SKILLS & TOOLS ═══ -->
+<div class="slide" id="s9">
+  <div class="slide-inner">
+    <p class="slide-label">05 · Skills & Tools</p>
+    <h2 class="slide-title">What's in the toolkit.</h2>
+    <div class="slide-content">
+      <div class="skills-grid">
+        <!-- Row 1: 3 cards -->
+        <div class="sk-card">
+          <div class="sk-icon">🌐</div>
+          <h3>Localization</h3>
+          <ul class="sk-list">
+            <li>KR ↔ EN translation</li>
+            <li>UI-aware translation</li>
+            <li>Narrative & character voice</li>
+            <li>Marketing & PR copy</li>
+            <li>Cultural adaptation</li>
+            <li>Image / video QA · LQA</li>
+          </ul>
+        </div>
+        <div class="sk-card">
+          <div class="sk-icon">⚙️</div>
+          <h3>Project Management</h3>
+          <ul class="sk-list">
+            <li>End-to-end project coordination</li>
+            <li>Multilingual project management</li>
+            <li>Resource & timeline management</li>
+            <li>Vendor selection & onboarding</li>
+            <li>Jira (JQL + Automation)</li>
+            <li>Style guide · Milestone planning</li>
+          </ul>
+        </div>
+        <div class="sk-card">
+          <div class="sk-icon">🛠️</div>
+          <h3>CAT Tools & Systems</h3>
+          <ul class="sk-list">
+            <li>memoQ / memoQ Cloud</li>
+            <li>SDL Trados / Passolo</li>
+            <li>XTM · Multi-Trans</li>
+            <li>Lokalise · Phrase</li>
+            <li>Xbench (QA)</li>
+            <li>TM / TB management</li>
+          </ul>
+        </div>
+        <div class="sk-card">
+          <div class="sk-icon">💬</div>
+          <h3>Language</h3>
+          <ul class="sk-list">
+            <li>Korean — Native</li>
+            <li>English — Fluent (TOEIC 980 · OPIc AL)</li>
+            <li>Spanish — Elementary (DELE A2)</li>
+            <li>German — Beginner (currently studying)</li>
+          </ul>
+        </div>
+        <div class="sk-card sk-wide">
+          <div class="sk-icon">🤖</div>
+          <h3>AI & Automation</h3>
+          <ul class="sk-list">
+            <li>n8n workflow automation</li>
+            <li>AI prompt engineering</li>
+            <li>Vibe coding (Codex · Cursor · Claude)</li>
+            <li>AI testing for localization</li>
+            <li>Jira REST API integration</li>
+            <li>MT quality evaluation</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 10: CONTACT ═══ -->
+<div class="slide" id="s10">
+  <div class="slide-inner" style="justify-content:center;">
+    <div class="contact-wrap">
+      <div>
+        <p class="slide-label">06 · Contact</p>
+        <h2 class="contact-h">Feel free to<br>reach out <em>anytime.</em></h2>
+      </div>
+      <div class="contact-items">
+        <a href="mailto:yennyshim@gmail.com" class="ci"><div class="ci-icon">✉️</div><div><div class="ci-label">Email</div><div class="ci-val">yennyshim@gmail.com</div></div></a>
+        <a href="tel:+821043590153" class="ci"><div class="ci-icon">📱</div><div><div class="ci-label">Phone</div><div class="ci-val">+82 10-4359-0153</div></div></a>
+        <div class="ci" style="cursor:default;"><div class="ci-icon">📍</div><div><div class="ci-label">Location</div><div class="ci-val">Seoul, South Korea</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+const TOTAL = 11;
+let current = 0;
+let animating = false;
+const slides = document.querySelectorAll('.slide');
+const dotNav = document.getElementById('dotNav');
+const counter = document.getElementById('counter');
+
+for (let i = 0; i < TOTAL; i++) {
+  const d = document.createElement('button');
+  d.className = 'slide-dot' + (i === 0 ? ' active' : '');
+  d.addEventListener('click', () => window.goTo(i));
+  dotNav.appendChild(d);
+}
+
+function updateUI() {
+  document.querySelectorAll('.slide-dot').forEach((d, i) => d.classList.toggle('active', i === current));
+  counter.textContent = (current + 1) + ' / ' + TOTAL;
+}
+
+window.goTo = function(idx) {
+  if (animating || idx === current || idx < 0 || idx >= TOTAL) return;
+  animating = true;
+  const dir = idx > current ? 'up' : 'down';
+  const prev = slides[current];
+  const next = slides[idx];
+  prev.classList.remove('active');
+  prev.classList.add(dir === 'up' ? 'out-up' : 'out-down');
+  next.classList.add('active');
+  next.getBoundingClientRect();
+  current = idx;
+  updateUI();
+  setTimeout(() => { prev.classList.remove('out-up', 'out-down'); animating = false; }, 520);
+};
+
+window.go = function(dir) { window.goTo(current + dir); };
+
+window.switchTab = function(e, id) {
+  document.querySelectorAll('.proj-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.proj-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  e.target.classList.add('active');
+};
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); window.go(1); }
+  if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); window.go(-1); }
+});
+
+let wheelTimer;
+document.addEventListener('wheel', e => {
+  e.preventDefault();
+  clearTimeout(wheelTimer);
+  wheelTimer = setTimeout(() => { window.go(e.deltaY > 0 ? 1 : -1); }, 60);
+}, { passive: false });
+
+let touchY = 0;
+document.addEventListener('touchstart', e => { touchY = e.touches[0].clientY; }, { passive: true });
+document.addEventListener('touchend', e => {
+  const diff = touchY - e.changedTouches[0].clientY;
+  if (Math.abs(diff) > 40) window.go(diff > 0 ? 1 : -1);
+}, { passive: true });
+
+updateUI();
+</script>
+</body>
+</html>
